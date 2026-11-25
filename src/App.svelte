@@ -1,71 +1,115 @@
 <script lang="ts">
-  import type { Task } from "./lib/types";
-  import { tick } from "svelte";  
+  import { onMount, tick } from "svelte";
+  import * as api from "./lib/api/tasks";
+  import EmptyState from "./lib/components/EmptyState.svelte";
   import TaskItem from "./lib/components/TaskItem.svelte";
-       
-  function toggleTask(id: number){
-    const task = tasks.find((t) => t.id === id);
-      if (task) {
-        task.completed = !task.completed;
-      }
+  import Toolbar from "./lib/components/Toolbar.svelte";
+  import type { Board, Filter } from "./lib/types";
+
+  let board = $state<Board>({
+    tasks: [],
+    counts: { total: 0, pending: 0, completed: 0 },
+  });
+  let filter = $state<Filter>("all");
+  let draft = $state("");
+  let inputEl = $state<HTMLInputElement | null>(null);
+  let loading = $state(true);
+  let error = $state<string | null>(null);
+
+  async function load() {
+    try {
+      error = null;
+      board = await api.listTasks(filter);
+    } catch (e) {
+      error = String(e);
+    } finally {
+      loading = false;
+    }
   }
 
-  function deleteTask(id: number){
-    tasks = tasks.filter((t) => t.id !== id);
+  onMount(() => {
+    load();
+  });
+
+  async function changeFilter(next: Filter) {
+    if (next === filter) return;
+    filter = next;
+    await load();
   }
 
-    let tasks = $state<Task[]>([
-        { id: 1, title: "Diseñar la interfaz", completed: false },
-        { id: 2, title: "Conectar SQLite", completed: true },
-    ]);
-    let draft = $state("");
-    let inputEl= $state<HTMLInputElement | null>(null);
-    let nextId = 3;
+  async function addTask(event: SubmitEvent) {
+    event.preventDefault();
+    const title = draft.trim();
+    if (!title) return;
 
-        async function addTask(event: SubmitEvent) {
-            
-            event.preventDefault();
-            const title= draft.trim();
+    try {
+      error = null;
+      await api.createTask(title);
+      draft = "";
+      await load();
+      await tick();
+      inputEl?.focus();
+    } catch (e) {
+      error = String(e);
+    }
+  }
 
-            if (!title) return;
-            tasks.push({id: nextId++, title, completed: false});
-            draft= "";
+  async function toggleTask(id: number) {
+    const task = board.tasks.find((t) => t.id === id);
+    if (!task) return;
 
-            await tick(); //Espera a que el DOM se actualice antes de enfocar el input
-            inputEl?.focus(); // devuelve el foco para escribir el siguiente
-        
-        }
+    try {
+      error = null;
+      await api.setTaskCompleted(id, !task.completed);
+      await load();
+    } catch (e) {
+      error = String(e);
+    }
+  }
 
-        
-
+  async function deleteTask(id: number) {
+    try {
+      error = null;
+      await api.deleteTask(id);
+      await load();
+    } catch (e) {
+      error = String(e);
+    }
+  }
 </script>
 
 <main class="app">
   <h1>TodoListado</h1>
 
-    <form class="task-form" onsubmit={addTask}>
-        <label class="sr-only" for= "new-task">
-            Nueva tarea:
-        </label>
-        <input
-        id="new-task"
-        bind:this={inputEl}
-        bind:value={draft}
-        placeholder="¿Que hay que hacer?"
-        autoComplete="off"
-        maxlength="100"
-        />
-        <button type="submit" disabled={!draft.trim()}>
-            Agregar
-        </button>
-    </form>
+  <form class="task-form" onsubmit={addTask}>
+    <label class="sr-only" for="new-task">Nueva tarea</label>
+    <input
+      id="new-task"
+      bind:this={inputEl}
+      bind:value={draft}
+      placeholder="¿Qué hay que hacer?"
+      autocomplete="off"
+      maxlength="200"
+      disabled={loading}
+    />
+    <button type="submit" disabled={loading || !draft.trim()}>Agregar</button>
+  </form>
 
+  <Toolbar {filter} onFilter={changeFilter} counts={board.counts} />
 
-  <ul class="task-list">
-    {#each tasks as task (task.id)}
-    <TaskItem {task} 
-      onToggle={toggleTask}
-      onDelete={deleteTask} />
-    {/each}
-  </ul>
+  {#if error}
+    <p class="error" role="alert">{error}</p>
+  {/if}
+
+  {#if loading}
+    <p class="empty">Cargando…</p>
+  {:else if board.tasks.length === 0}
+    <EmptyState {filter} />
+  {:else}
+    <ul class="task-list">
+      {#each board.tasks as task (task.id)}
+        <TaskItem {task} onToggle={toggleTask} onDelete={deleteTask} />
+      {/each}
+    </ul>
+  {/if}
 </main>
