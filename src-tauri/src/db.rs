@@ -14,7 +14,7 @@ pub fn open(path: &Path) -> Result<Connection, AppError>{
     migrate(&conn)?;
     Ok(conn)
 }
-
+#[cfg(test)]
 pub fn open_in_memory() -> Result<Connection, AppError> {
     let conn = Connection::open_in_memory()?;
     migrate(&conn)?;

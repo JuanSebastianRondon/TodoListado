@@ -13,6 +13,9 @@ pub enum AppError {
 
     #[error("Error de base de datos: {0}")]
     Db(#[from] rusqlite::Error),
+    
+    #[error("ruta invalida: {0}")]
+    Path(String),
 }
 
 impl Serialize for AppError {
@@ -23,3 +26,4 @@ impl Serialize for AppError {
         serializer.serialize_str(&self.to_string())
     }
 }
+
