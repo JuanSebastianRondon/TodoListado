@@ -27,43 +27,45 @@
     x
     </button>
 </li>
+
 <style>
-    li {
-        display: flex;
-        gap: 0.75rem;
-        align-items: center;
-        padding: 0.75rem 1rem;
-        background-color: #fff;
-        border-radius: 8px;
-    }
+  li {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    padding: 0.75rem 1rem;
+    background: var(--surface);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+  }
 
-    li.completed span {
-        text-decoration: line-through;
-        opacity: 0.6;
-    }
+  li.completed span {
+    text-decoration: line-through;
+    color: var(--text-muted);
+  }
 
-    input[type="checkbox"] {
-        margin-right: 0.5rem;
-    }
+  input[type="checkbox"] {
+    margin: 0;
+    accent-color: var(--accent);
+  }
 
-    span {
-        flex: 1;
-        overflow-wrap: anywhere;
-    }
+  span {
+    flex: 1;
+    overflow-wrap: anywhere;
+  }
 
-    .delete {
-        border: 0;
-        background: transparent;
-        color: #b00020;
-        font-size: 1.25rem;
-        line-height: 1;
-        cursor: pointer;
-        padding: 0.25rem 0.5rem;
-        border-radius: 6px;
-    }
+  .delete {
+    border: 0;
+    background: transparent;
+    color: var(--danger);
+    font-size: 1.1rem;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0.35rem 0.6rem;
+    border-radius: 6px;
+  }
 
-    .delete:hover {
-            background: #fde8e8;
-    }
-
+  .delete:hover {
+    background: var(--danger-bg);
+  }
 </style>

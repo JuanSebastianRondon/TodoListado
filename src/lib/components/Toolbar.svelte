@@ -42,8 +42,8 @@
     display: flex;
     gap: 0.25rem;
     padding: 0.25rem;
-    background: #e9e9e9;
-    border-radius: 10px;
+    background: var(--surface-muted);
+    border-radius: var(--radius-lg);
   }
 
   button {
@@ -58,23 +58,23 @@
     font: inherit;
     font-size: 0.9rem;
     padding: 0.45rem 0.5rem;
-    border-radius: 8px;
+    border-radius: var(--radius);
     cursor: pointer;
   }
 
   button:hover {
-    background: rgba(255, 255, 255, 0.6);
+    background: color-mix(in srgb, var(--surface) 60%, transparent);
   }
 
   button.active {
-    background: #fff;
+    background: var(--surface);
     font-weight: 600;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+    box-shadow: var(--shadow-sm);
   }
 
   .count {
     font-variant-numeric: tabular-nums;
-    opacity: 0.7;
+    color: var(--text-muted);
     font-size: 0.85em;
   }
 </style>
